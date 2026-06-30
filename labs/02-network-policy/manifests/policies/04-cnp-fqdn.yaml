@@ -1,0 +1,16 @@
+# CiliumNetworkPolicy — FQDN egress (not possible with standard K8s NP)
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-egress-fqdn-example
+  namespace: policy-demo
+spec:
+  endpointSelector:
+    matchLabels:
+      app: frontend
+  egress:
+    - toFQDNs:
+        - matchName: "kubernetes.default.svc.cluster.local"
+    - toEntities:
+        - cluster
+        - kube-apiserver

@@ -1,0 +1,23 @@
+# Cluster 2 — pod CIDR 10.245.0.0/16 (non-overlapping with cluster 1)
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: cilium-cca-2
+networking:
+  disableDefaultCNI: true
+  kubeProxyMode: none
+  podSubnet: "10.245.0.0/16"
+  serviceSubnet: "10.97.0.0/12"
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: ClusterConfiguration
+        networking:
+          podSubnet: "10.245.0.0/16"
+          serviceSubnet: "10.97.0.0/12"
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+  - role: worker

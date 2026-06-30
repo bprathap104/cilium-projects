@@ -1,0 +1,39 @@
+# Base Helm values for CCA labs (single and multi-cluster)
+kubeProxyReplacement: true
+
+operator:
+  replicas: 1
+
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true
+  metrics:
+    enabled:
+      - dns
+      - drop
+      - tcp
+      - flow
+      - port-distribution
+      - icmp
+      - http
+
+ipam:
+  mode: cluster-pool
+  operator:
+    clusterPoolIPv4PodCIDRList:
+      - 10.244.0.0/16
+
+# Gateway API support for service mesh labs
+gatewayAPI:
+  enabled: true
+
+ingressController:
+  enabled: true
+  default: true
+
+# L7 policy support
+envoy:
+  enabled: true

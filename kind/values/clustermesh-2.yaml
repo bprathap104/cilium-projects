@@ -1,0 +1,13 @@
+# Cluster 2 — pod CIDR 10.245.0.0/16
+ipam:
+  mode: cluster-pool
+  operator:
+    clusterPoolIPv4PodCIDRList:
+      - 10.245.0.0/16
+
+cluster:
+  id: 2
+  name: cluster2
+
+clustermesh:
+  useAPIServer: true

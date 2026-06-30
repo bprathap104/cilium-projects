@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: egress-demo
+---
+apiVersion: cilium.io/v2
+kind: CiliumEgressGatewayPolicy
+metadata:
+  name: egress-sample
+spec:
+  selectors:
+    - podSelector:
+        matchLabels:
+          app: egress-client
+  destinationCIDRs:
+    - 0.0.0.0/0
+  egressGateway:
+    nodeSelector:
+      matchLabels:
+        egress-gateway: "true"
+    egressIP: 10.0.0.100
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: egress-client
+  namespace: egress-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: egress-client
+  template:
+    metadata:
+      labels:
+        app: egress-client
+    spec:
+      containers:
+        - name: curl
+          image: curlimages/curl:8.5.0
+          command: ["sleep", "infinity"]

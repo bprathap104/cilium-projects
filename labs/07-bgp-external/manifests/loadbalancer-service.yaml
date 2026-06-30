@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: lb-demo
+  namespace: bgp-demo
+spec:
+  type: LoadBalancer
+  selector:
+    app: frr-bgp-peer
+  ports:
+    - port: 179
+      targetPort: 179

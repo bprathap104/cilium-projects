@@ -1,0 +1,17 @@
+# Label a worker node for egress gateway (apply after choosing node name)
+# kubectl label node <node-name> egress-gateway=true
+apiVersion: cilium.io/v2
+kind: CiliumEgressGatewayPolicy
+metadata:
+  name: egress-gateway-placeholder
+spec:
+  selectors:
+    - podSelector:
+        matchLabels:
+          role: egress-gw
+  destinationCIDRs:
+    - 10.0.0.0/8
+  egressGateway:
+    nodeSelector:
+      matchLabels:
+        egress-gateway: "true"

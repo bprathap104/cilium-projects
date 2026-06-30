@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bgp-demo
+---
+# Minimal FRR BGP peer for KIND — peers with Cilium BGP control plane
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frr-bgp-peer
+  namespace: bgp-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frr-bgp-peer
+  template:
+    metadata:
+      labels:
+        app: frr-bgp-peer
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      containers:
+        - name: frr
+          image: quay.io/frrouting/frr:9.1.0
+          securityContext:
+            privileged: true
+          env:
+            - name: AS
+              value: "64512"
+          command:
+            - /bin/sh
+            - -c
+            - |
+              cat > /etc/frr/frr.conf <<'FRR'
+              frr version 9.1
+              frr defaults traditional
+              hostname frr-peer
+              log syslog informational
+              router bgp 64512
+               bgp router-id 172.18.0.1
+               no bgp ebgp-requires-policy
+               neighbor 172.18.0.1 remote-as 64513
+               address-family ipv4 unicast
+                redistribute connected
+               exit-address-family
+              line vty
+              FRR
+              /usr/lib/frr/frrinit.sh start
+              sleep infinity

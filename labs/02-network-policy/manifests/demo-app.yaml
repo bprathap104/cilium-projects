@@ -1,0 +1,100 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: policy-demo
+  labels:
+    name: policy-demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: policy-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+      role: web
+  template:
+    metadata:
+      labels:
+        app: frontend
+        role: web
+    spec:
+      containers:
+        - name: curl
+          image: curlimages/curl:8.5.0
+          command: ["sleep", "infinity"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: policy-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+      role: api
+  template:
+    metadata:
+      labels:
+        app: backend
+        role: api
+    spec:
+      containers:
+        - name: httpd
+          image: hashicorp/http-echo:1.0.0
+          args: ["-text=backend-ok"]
+          ports:
+            - containerPort: 5678
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: database
+  namespace: policy-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: database
+      role: data
+  template:
+    metadata:
+      labels:
+        app: database
+        role: data
+    spec:
+      containers:
+        - name: httpd
+          image: hashicorp/http-echo:1.0.0
+          args: ["-text=db-secret"]
+          ports:
+            - containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: policy-demo
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 80
+      targetPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: database
+  namespace: policy-demo
+spec:
+  selector:
+    app: database
+  ports:
+    - port: 80
+      targetPort: 5678

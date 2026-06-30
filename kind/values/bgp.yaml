@@ -1,0 +1,7 @@
+# BGP control plane for Lab 07
+bgpControlPlane:
+  enabled: true
+
+loadBalancer:
+  l7:
+    backend: envoy

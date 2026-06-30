@@ -1,0 +1,4 @@
+# WireGuard transparent encryption overlay for Lab 03
+encryption:
+  enabled: true
+  type: wireguard

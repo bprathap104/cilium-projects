@@ -1,0 +1,8 @@
+.env
+*.log
+.DS_Store
+kind/.generated/
+labs/*/scripts/.generated/
+*.pem
+*.key
+*.crt
